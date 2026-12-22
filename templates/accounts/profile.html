@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>My Profile</h1>
+    <p>{{ user.email }} &middot; Role: <strong>{{ user.get_role_display }}</strong></p>
+  </div>
+</div>
+<div class="card form-card" style="margin:0;max-width:680px;">
+  <form method="post">
+    {% csrf_token %}
+    <h3>Account Information</h3>
+    {% for field in user_form %}
+      <div class="form-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    {% if profile_form %}
+      <h3 class="mt-2">{% if profile_type == 'patient' %}Patient Details{% else %}Doctor Profile Details{% endif %}</h3>
+      {% for field in profile_form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+    {% endif %}
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+  </form>
+</div>
+{% endblock %}

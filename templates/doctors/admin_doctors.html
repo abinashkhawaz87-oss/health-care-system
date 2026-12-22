@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Manage Doctors{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Manage Doctors</h1>
+    <p>Assign departments, update profiles, or manage schedules.</p>
+  </div>
+  <a href="{% url 'accounts:admin_create_doctor' %}" class="btn btn-primary">+ Create Doctor Account</a>
+</div>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Doctor</th><th>Department</th><th>Specialization</th><th>Fee</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for doc in doctors %}
+          <tr>
+            <td><strong>{{ doc.user.full_name }}</strong><div class="text-muted text-small">{{ doc.user.email }}</div></td>
+            <td>{{ doc.department.name }}</td>
+            <td>{{ doc.specialization }}</td>
+            <td>Rs. {{ doc.consultation_fee }}</td>
+            <td>{% if doc.is_active %}<span class="badge badge-active">Active</span>{% else %}<span class="badge badge-inactive">Inactive</span>{% endif %}</td>
+            <td class="actions-cell">
+              <a href="{% url 'doctors:admin_doctor_edit' doc.pk %}" class="btn btn-outline btn-sm">Edit</a>
+              <a href="{% url 'doctors:admin_doctor_availability' doc.pk %}" class="btn btn-outline btn-sm">Schedule</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="empty-state">No doctor profiles found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

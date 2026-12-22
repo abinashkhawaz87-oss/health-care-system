@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Access Denied (403){% endblock %}
+{% block content %}
+<div class="card form-card empty-state">
+  <h1>403 — Access Denied</h1>
+  <p class="text-muted">{{ message|default:"You do not have permission to view this page or file." }}</p>
+  <a href="{% url 'dashboard' %}" class="btn btn-primary mt-1">Return to Dashboard</a>
+</div>
+{% endblock %}

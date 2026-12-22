@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Medical Record #{{ record.pk }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Medical Record #{{ record.pk }}</h1>
+    <p>
+      Patient: <strong>{{ record.patient.user.full_name }}</strong> &middot;
+      Doctor: <strong>{{ record.doctor.user.full_name }}</strong> ({{ record.doctor.department.name }}) &middot;
+      Visit: {{ record.appointment.appointment_date|date:"Y-m-d" }}
+    </p>
+  </div>
+  <div class="actions-cell">
+    {% if can_edit %}
+      <a href="{% url 'records:create_or_edit' record.appointment_id %}" class="btn btn-outline">Edit Record</a>
+    {% endif %}
+    {% if user.role == 'PATIENT' %}
+      <a href="{% url 'records:patient_list' %}" class="btn btn-outline">All My Records</a>
+    {% else %}
+      <a href="{% url 'records:doctor_patient_history' record.patient_id %}" class="btn btn-outline">Patient History</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="privacy-note">
+  Encrypted at rest with Fernet. Every view and file download is recorded in the clinic Audit Log.
+</div>
+
+<div class="card">
+  <h3>Diagnosis</h3>
+  <div class="record-section">{{ diagnosis|default:"—" }}</div>
+
+  <h3 class="mt-2">Prescription</h3>
+  <div class="record-section">{{ prescription|default:"—" }}</div>
+
+  <h3 class="mt-2">Clinical Notes</h3>
+  <div class="record-section">{{ notes|default:"—" }}</div>
+
+  <p class="text-muted text-small mt-2" style="margin-bottom:0;">
+    Last updated: {{ record.updated_at|date:"Y-m-d H:i" }} (NPT)
+  </p>
+</div>
+
+<div class="card">
+  <h3>Attached Report Files (PDF / JPG / PNG, max 5 MB)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>File Name</th><th>Type</th><th>Size</th><th>Uploaded</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for rf in record.report_files.all %}
+          <tr>
+            <td><strong>{{ rf.original_filename }}</strong></td>
+            <td>{{ rf.content_type }}</td>
+            <td>{{ rf.size_bytes|filesizeformat }}</td>
+            <td>{{ rf.uploaded_at|date:"Y-m-d H:i" }}</td>
+            <td><a href="{% url 'records:download_file' rf.pk %}" class="btn btn-primary btn-sm">Download</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-muted">No report files attached yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if upload_form %}
+    <form method="post" action="{% url 'records:upload_file' record.pk %}" enctype="multipart/form-data" class="mt-2" style="border-top:1px solid var(--border);padding-top:1rem;">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="{{ upload_form.file.id_for_label }}">Attach New Report File (PDF, JPG, or PNG — max 5 MB)</label>
+        {{ upload_form.file }}
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Upload Securely</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Edit Doctor Profile{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Edit Doctor: {{ doctor.user.full_name }}</h1></div>
+  <a href="{% url 'doctors:admin_doctors' %}" class="btn btn-outline">Back to Doctors</a>
+</div>
+<div class="card form-card" style="margin:0;max-width:600px;">
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="form-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+  </form>
+</div>
+{% endblock %}

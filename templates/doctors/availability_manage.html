@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Manage Schedule{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Working Days &amp; Slots — {{ doctor.user.full_name }}</h1>
+    <p>Configure weekly clinic hours in Asia/Kathmandu time (Saturday off by default).</p>
+  </div>
+  {% if user.role == 'ADMIN' %}
+    <a href="{% url 'doctors:admin_doctors' %}" class="btn btn-outline">Back to Doctors</a>
+  {% endif %}
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>Add Availability Window</h2>
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      {% if form.non_field_errors %}<div class="errorlist mb-1">{{ form.non_field_errors }}</div>{% endif %}
+      <button type="submit" class="btn btn-primary">Add Schedule Window</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Configured Schedule</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Day</th><th>Window</th><th>Slot</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for slot in slots %}
+            <tr>
+              <td><strong>{{ slot.get_day_of_week_display }}</strong></td>
+              <td>{{ slot.start_time|time:"H:i" }} – {{ slot.end_time|time:"H:i" }}</td>
+              <td>{{ slot.slot_duration_minutes }} min</td>
+              <td>
+                {% if slot.is_active %}<span class="badge badge-active">Active</span>{% else %}<span class="badge badge-inactive">Off</span>{% endif %}
+              </td>
+              <td class="actions-cell">
+                <form method="post" action="{% url 'doctors:toggle_availability' slot.pk %}" class="inline-form">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-outline btn-sm">{% if slot.is_active %}Disable{% else %}Enable{% endif %}</button>
+                </form>
+                <form method="post" action="{% url 'doctors:delete_availability' slot.pk %}" class="inline-form" data-confirm="Remove this availability window?">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-danger-outline btn-sm">Remove</button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="empty-state">No schedule entries yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

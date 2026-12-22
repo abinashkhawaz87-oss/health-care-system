@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Patient Registration{% endblock %}
+{% block content %}
+<div class="card form-card">
+  <h1>Patient Registration</h1>
+  <p class="text-muted text-small mb-2">
+    Only patients can self-register here. Doctor accounts are created by the clinic administrator.
+  </p>
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="form-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<div class="help-text">{{ field.help_text|safe }}</div>{% endif %}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary" style="width:100%">Register Patient Account</button>
+  </form>
+  <p class="mt-2 text-small text-muted">Already registered? <a href="{% url 'accounts:login' %}">Log in</a></p>
+</div>
+{% endblock %}

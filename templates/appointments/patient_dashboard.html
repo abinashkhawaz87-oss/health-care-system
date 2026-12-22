@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Patient Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Welcome, {{ user.full_name }}</h1>
+    <p>Manage your appointments, browse doctors, and view your encrypted medical records.</p>
+  </div>
+  <a href="{% url 'doctors:list' %}" class="btn btn-primary">+ Book Appointment</a>
+</div>
+
+<div class="grid grid-4 mb-2">
+  <div class="stat-card">
+    <div class="stat-label">Upcoming</div>
+    <div class="stat-value">{{ stats.upcoming }}</div>
+    <div class="stat-sub">Pending or Confirmed</div>
+  </div>
+  <div class="stat-card blue">
+    <div class="stat-label">Completed Visits</div>
+    <div class="stat-value">{{ stats.completed }}</div>
+    <div class="stat-sub">Total consultations</div>
+  </div>
+  <div class="stat-card amber">
+    <div class="stat-label">Medical Records</div>
+    <div class="stat-value">{{ stats.records }}</div>
+    <div class="stat-sub">Encrypted &amp; private</div>
+  </div>
+  <div class="stat-card rose">
+    <div class="stat-label">Cancelled</div>
+    <div class="stat-value">{{ stats.cancelled }}</div>
+    <div class="stat-sub">Past cancellations</div>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h2>Upcoming Appointments</h2>
+      <a href="{% url 'appointments:patient_list' %}" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    {% if upcoming %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date &amp; Time</th><th>Doctor</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for appt in upcoming %}
+              <tr>
+                <td><strong>{{ appt.appointment_date|date:"Y-m-d" }}</strong><div class="text-small text-muted">{{ appt.start_time|time:"H:i" }}–{{ appt.end_time|time:"H:i" }}</div></td>
+                <td>{{ appt.doctor.user.full_name }}<div class="text-small text-muted">{{ appt.doctor.department.name }}</div></td>
+                <td><span class="badge badge-{{ appt.status|lower }}">{{ appt.get_status_display }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-muted">No upcoming appointments yet. Find a doctor to book your next visit.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2>Browse by Department</h2>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:0.55rem;">
+      {% for dept in departments %}
+        <a href="{% url 'doctors:list' %}?department={{ dept.pk }}" class="btn btn-outline btn-sm">{{ dept.name }}</a>
+      {% empty %}
+        <p class="text-muted">No departments configured.</p>
+      {% endfor %}
+    </div>
+    <div class="mt-2">
+      <a href="{% url 'records:patient_list' %}" class="btn btn-outline btn-sm">View My Medical Records</a>
+      <a href="{% url 'accounts:profile' %}" class="btn btn-outline btn-sm">Edit My Profile</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

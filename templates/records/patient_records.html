@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}My Medical Records{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>My Medical Records</h1>
+    <p>All diagnosis, prescription, and clinical notes are encrypted at rest with Fernet and protected by audit logging.</p>
+  </div>
+</div>
+
+{% for record in records %}
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3>{{ record.doctor.user.full_name }} <span class="text-muted text-small">&middot; {{ record.doctor.department.name }}</span></h3>
+        <div class="text-muted text-small">Visit Date: {{ record.appointment.appointment_date|date:"Y-m-d" }} {{ record.appointment.start_time|time:"H:i" }}</div>
+      </div>
+      <a href="{% url 'records:detail' record.pk %}" class="btn btn-primary btn-sm">Open Full Record</a>
+    </div>
+    <p class="text-small" style="margin:0;">
+      <strong>Diagnosis preview:</strong> {{ record.diagnosis|truncatewords:22 }}
+    </p>
+    <p class="text-muted text-small mt-1" style="margin-bottom:0;">
+      Attached report files: {{ record.report_files.count }}
+    </p>
+  </div>
+{% empty %}
+  <div class="card empty-state">You have no medical records yet.</div>
+{% endfor %}
+{% endblock %}

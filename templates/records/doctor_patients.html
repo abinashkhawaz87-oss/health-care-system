@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}My Patients{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>My Authorized Patients</h1>
+    <p>Shows only patients who have a <strong>Confirmed</strong> or <strong>Completed</strong> appointment with you.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Patient</th><th>Phone</th><th>Blood Group</th><th>Gender</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for p in patients %}
+          <tr>
+            <td><strong>{{ p.user.full_name }}</strong><div class="text-muted text-small">{{ p.user.email }}</div></td>
+            <td>{{ p.user.phone|default:"—" }}</td>
+            <td>{{ p.get_blood_group_display }}</td>
+            <td>{{ p.get_gender_display|default:"—" }}</td>
+            <td><a href="{% url 'records:doctor_patient_history' p.pk %}" class="btn btn-primary btn-sm">View History</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="empty-state">No patients with Confirmed or Completed appointments yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

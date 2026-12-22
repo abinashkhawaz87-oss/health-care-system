@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Audit Log{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Medical Record Audit Log</h1>
+    <p>Tracks views, creations, updates, uploads, downloads, and denied attempts. Zero plaintext medical content is logged.</p>
+  </div>
+</div>
+
+<div class="card">
+  <form method="get" class="filter-bar">
+    <div class="form-group">
+      <label>Action</label>
+      <select name="action">
+        <option value="">All Actions</option>
+        {% for val, label in actions %}
+          <option value="{{ val }}" {% if action_filter == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Filter</button>
+    <a href="{% url 'records:admin_audit_logs' %}" class="btn btn-outline">Reset</a>
+  </form>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Timestamp (NPT)</th><th>Actor</th><th>Action</th><th>Target</th><th>IP</th><th>Details</th></tr></thead>
+      <tbody>
+        {% for log in logs %}
+          <tr>
+            <td>{{ log.created_at|date:"Y-m-d H:i:s" }}</td>
+            <td>{% if log.actor %}{{ log.actor.email }} ({{ log.actor.get_role_display }}){% else %}System{% endif %}</td>
+            <td><span class="badge {% if log.action == 'DENIED' %}badge-rejected{% elif log.action == 'CREATE' or log.action == 'UPLOAD' %}badge-completed{% else %}badge-confirmed{% endif %}">{{ log.get_action_display }}</span></td>
+            <td>{{ log.target_model }}{% if log.target_id %} #{{ log.target_id }}{% endif %}</td>
+            <td>{{ log.ip_address|default:"—" }}</td>
+            <td class="text-small text-muted">{{ log.details }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="empty-state">No audit log entries yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

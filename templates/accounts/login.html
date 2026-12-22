@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="card form-card">
+  <h1>Log in to Your Account</h1>
+  <p class="text-muted text-small mb-2">Sign in with your email address and password to access your dashboard.</p>
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="form-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary" style="width:100%">Log in</button>
+  </form>
+  <div class="mt-2 text-small" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+    <a href="{% url 'accounts:password_reset' %}">Forgot password?</a>
+    <span>New patient? <a href="{% url 'accounts:register' %}">Create an account</a></span>
+  </div>
+</div>
+{% endblock %}

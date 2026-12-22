@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}Welcome{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Simple, Secure Clinic Appointments &amp; Patient Records for Nepal</h1>
+    <p>
+      Book appointments online with trusted doctors, receive timely reminders, and access your
+      encrypted medical records safely—built for fast loading even on everyday clinic connections.
+    </p>
+    <div class="hero-actions">
+      <a href="{% url 'doctors:list' %}" class="btn btn-white">Find a Doctor</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-white">Go to Dashboard</a>
+      {% else %}
+        <a href="{% url 'accounts:register' %}" class="btn btn-outline-white">Register as Patient</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="hero-card">
+    <div class="hero-stat-grid">
+      <div class="hero-stat">
+        <strong>{{ doctor_count }}</strong>
+        <span>Active Doctors</span>
+      </div>
+      <div class="hero-stat">
+        <strong>{{ department_count }}</strong>
+        <span>Departments</span>
+      </div>
+      <div class="hero-stat">
+        <strong>Sun–Fri</strong>
+        <span>Default Hours (Sat Off)</span>
+      </div>
+      <div class="hero-stat">
+        <strong>Fernet</strong>
+        <span>Encrypted Records</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mb-2">
+  <div class="page-header">
+    <div>
+      <h2>Clinic Departments</h2>
+      <p>Browse specialists by department and book an available future slot.</p>
+    </div>
+    <a href="{% url 'doctors:list' %}" class="btn btn-outline btn-sm">View all doctors</a>
+  </div>
+  <div class="grid grid-3">
+    {% for dept in departments %}
+      <div class="card">
+        <h3>{{ dept.name }}</h3>
+        <p class="text-muted text-small">{{ dept.description|default:"Outpatient consultation and follow-up care." }}</p>
+        <a href="{% url 'doctors:list' %}?department={{ dept.pk }}" class="btn btn-outline btn-sm mt-1">View Doctors</a>
+      </div>
+    {% empty %}
+      <div class="card">
+        <p class="text-muted">Departments will appear here once configured by the clinic admin.</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="grid grid-3">
+  <div class="card">
+    <h3>For Patients</h3>
+    <p class="text-muted text-small">
+      Self-register in seconds, search doctors by department, book/reschedule/cancel up to 2 hours before your visit,
+      and view your own records and lab reports anytime.
+    </p>
+  </div>
+  <div class="card">
+    <h3>For Doctors</h3>
+    <p class="text-muted text-small">
+      Configure weekly working days and slot intervals, confirm or reject bookings, mark completed or no-show visits,
+      and write encrypted diagnoses, prescriptions, and attachments.
+    </p>
+  </div>
+  <div class="card">
+    <h3>For Administrators</h3>
+    <p class="text-muted text-small">
+      Manage users, doctor accounts, departments, and clinic schedules with operational analytics and CSV/print reports—without
+      accessing confidential medical contents.
+    </p>
+  </div>
+</section>
+{% endblock %}

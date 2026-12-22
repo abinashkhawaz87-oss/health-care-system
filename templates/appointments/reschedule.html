@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Reschedule Appointment{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Reschedule Appointment #{{ appointment.pk }}</h1>
+    <p>Current slot: {{ appointment.appointment_date|date:"Y-m-d" }} at {{ appointment.start_time|time:"H:i" }} with {{ appointment.doctor.user.full_name }}</p>
+  </div>
+  <a href="{% url 'appointments:patient_list' %}" class="btn btn-outline">Back</a>
+</div>
+
+<div class="card form-card" style="margin:0;max-width:720px;">
+  <div class="privacy-note">
+    Rescheduling returns the appointment status to <strong>Pending</strong> so the doctor can confirm the new slot.
+  </div>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-group">
+      <label for="id_appointment_date">Choose New Date</label>
+      <input type="date" id="id_appointment_date" name="appointment_date" value="{{ selected_date }}" min="{{ min_date }}" required>
+      <div class="help-text">Showing slots for: <strong data-selected-day>{{ selected_day_name }} ({{ selected_date }})</strong></div>
+    </div>
+
+    <div class="form-group">
+      <label>Pick a New Time Slot</label>
+      <input type="hidden" id="id_start_time" name="start_time" required>
+      <div data-slot-picker data-slots-url="{% url 'appointments:slots_api' appointment.doctor.pk %}">
+        {% if slots %}
+          <div class="slot-grid">
+            {% for slot in slots %}
+              <button type="button" class="slot-btn" data-time="{{ slot.start_str }}" {% if not slot.is_available %}disabled{% endif %}>
+                {{ slot.start_str }}
+                <span>{% if slot.is_booked %}Booked{% elif slot.is_past %}Past{% else %}to {{ slot.end_str }}{% endif %}</span>
+              </button>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted">No clinic hours scheduled on {{ selected_day_name }}. Please choose another date.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary" data-booking-submit disabled>Confirm Reschedule</button>
+  </form>
+</div>
+{% endblock %}

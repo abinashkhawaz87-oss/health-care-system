@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Manage Departments{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Manage Departments</h1>
+    <p>Create, edit, or deactivate clinical departments.</p>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>Add Department</h2>
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary">Save Department</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Existing Departments</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          {% for dept in departments %}
+            <tr>
+              <td>
+                <strong>{{ dept.name }}</strong>
+                <div class="text-muted text-small">{{ dept.description|truncatewords:14 }}</div>
+              </td>
+              <td>
+                {% if dept.is_active %}<span class="badge badge-active">Active</span>{% else %}<span class="badge badge-inactive">Inactive</span>{% endif %}
+              </td>
+              <td><a href="{% url 'doctors:admin_department_edit' dept.pk %}" class="btn btn-outline btn-sm">Edit</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3" class="empty-state">No departments yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

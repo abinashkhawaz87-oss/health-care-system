@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Create Doctor Account{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Create Doctor Account</h1>
+    <p>New doctors receive a default Sunday–Friday schedule (09:00–13:00, Saturday off).</p>
+  </div>
+  <a href="{% url 'accounts:admin_users' %}" class="btn btn-outline">Back to Users</a>
+</div>
+<div class="card form-card" style="margin:0;max-width:680px;">
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="form-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary">Create Doctor Account</button>
+  </form>
+</div>
+{% endblock %}

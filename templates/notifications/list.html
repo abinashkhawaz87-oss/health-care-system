@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Notifications</h1>
+    <p>{{ unread_count }} unread notification(s).</p>
+  </div>
+  {% if unread_count > 0 %}
+    <form method="post" action="{% url 'notifications:mark_all_read' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline btn-sm">Mark All as Read</button>
+    </form>
+  {% endif %}
+</div>
+
+<div>
+  {% for note in notifications %}
+    <div class="note-item {% if not note.is_read %}unread{% endif %}">
+      <div>
+        <strong>{{ note.title }}</strong>
+        <p style="margin:0.2rem 0 0.25rem;" class="text-small">{{ note.message }}</p>
+        <span class="text-muted text-small">{{ note.created_at|date:"Y-m-d H:i" }} (NPT) &middot; {{ note.get_kind_display }}</span>
+      </div>
+      <div class="actions-cell">
+        {% if not note.is_read %}
+          <form method="post" action="{% url 'notifications:mark_read' note.pk %}" class="inline-form">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary btn-sm">{% if note.link %}Open{% else %}Mark Read{% endif %}</button>
+          </form>
+        {% elif note.link %}
+          <a href="{{ note.link }}" class="btn btn-outline btn-sm">Open</a>
+        {% endif %}
+      </div>
+    </div>
+  {% empty %}
+    <div class="card empty-state">You have no notifications yet.</div>
+  {% endfor %}
+</div>
+{% endblock %}

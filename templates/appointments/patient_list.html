@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}My Appointments{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>My Appointments</h1>
+    <p>Reschedule or cancel Pending/Confirmed visits up to 2 hours before the start time.</p>
+  </div>
+  <a href="{% url 'doctors:list' %}" class="btn btn-primary">+ Book New Appointment</a>
+</div>
+
+<div class="card">
+  <form method="get" class="filter-bar">
+    <div class="form-group">
+      <label>Status</label>
+      <select name="status">
+        <option value="">All Statuses</option>
+        {% for val, label in statuses %}
+          <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Filter</button>
+    <a href="{% url 'appointments:patient_list' %}" class="btn btn-outline">Reset</a>
+  </form>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Date &amp; Time</th><th>Doctor</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for appt in appointments %}
+          <tr>
+            <td><strong>{{ appt.appointment_date|date:"Y-m-d" }}</strong><div class="text-muted text-small">{{ appt.start_time|time:"H:i" }}–{{ appt.end_time|time:"H:i" }}</div></td>
+            <td>{{ appt.doctor.user.full_name }}<div class="text-muted text-small">{{ appt.doctor.department.name }}</div></td>
+            <td>{{ appt.reason|default:"—" }}{% if appt.staff_note %}<div class="text-muted text-small">Note: {{ appt.staff_note }}</div>{% endif %}</td>
+            <td><span class="badge badge-{{ appt.status|lower }}">{{ appt.get_status_display }}</span></td>
+            <td class="actions-cell">
+              {% if appt.can_patient_modify %}
+                <a href="{% url 'appointments:reschedule' appt.pk %}" class="btn btn-outline btn-sm">Reschedule</a>
+                <form method="post" action="{% url 'appointments:update_status' appt.pk 'CANCELLED' %}" class="inline-form" data-confirm="Cancel this appointment? The time slot will be released.">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-danger-outline btn-sm">Cancel</button>
+                </form>
+              {% endif %}
+              {% if appt.medical_record %}
+                <a href="{% url 'records:detail' appt.medical_record.pk %}" class="btn btn-primary btn-sm">View Record</a>
+              {% elif appt.status == 'PENDING' or appt.status == 'CONFIRMED' %}
+                <span class="text-muted text-small">Cutoff &lt; 2h</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="empty-state">No appointments found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

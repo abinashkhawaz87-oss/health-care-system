@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Printable Clinic Report{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>SwasthyaCare Clinic — Operational Report</h1>
+    <p>Reporting Period: <strong>{{ start_date }}</strong> to <strong>{{ end_date }}</strong> (Asia/Kathmandu)</p>
+  </div>
+  <div class="actions-cell no-print">
+    <button type="button" onclick="window.print()" class="btn btn-primary">Print Report</button>
+    <a href="{% url 'analytics:dashboard' %}?start={{ start_date }}&end={{ end_date }}" class="btn btn-outline">Back to Analytics</a>
+  </div>
+</div>
+
+<div class="grid grid-4 mb-2">
+  <div class="stat-card"><div class="stat-label">Total Appointments</div><div class="stat-value">{{ total }}</div></div>
+  <div class="stat-card blue"><div class="stat-label">Completed Visits</div><div class="stat-value">{{ completed }}</div></div>
+  <div class="stat-card amber"><div class="stat-label">Unique Patients</div><div class="stat-value">{{ unique_patients_visited }}</div></div>
+  <div class="stat-card rose"><div class="stat-label">Cancellation Rate</div><div class="stat-value">{{ cancellation_rate }}%</div></div>
+</div>
+
+<div class="grid grid-2 mb-2">
+  <div class="card">
+    <h3>Demand by Department</h3>
+    <table>
+      <thead><tr><th>Department</th><th>Appointments</th><th>Share</th></tr></thead>
+      <tbody>
+        {% for d in by_department %}
+          <tr><td>{{ d.name }}</td><td>{{ d.count }}</td><td>{{ d.share }}%</td></tr>
+        {% empty %}
+          <tr><td colspan="3">No data.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Busiest Hours</h3>
+    <table>
+      <thead><tr><th>Hour (NPT)</th><th>Appointments</th></tr></thead>
+      <tbody>
+        {% for h in busiest_hours %}
+          <tr><td>{{ h.label }}</td><td>{{ h.count }}</td></tr>
+        {% empty %}
+          <tr><td colspan="2">No data.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Appointment Schedule Details (No Medical Contents Included)</h3>
+  <table>
+    <thead><tr><th>ID</th><th>Date</th><th>Time</th><th>Department</th><th>Doctor</th><th>Patient</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for appt in appointments %}
+        <tr>
+          <td>#{{ appt.pk }}</td>
+          <td>{{ appt.appointment_date|date:"Y-m-d" }}</td>
+          <td>{{ appt.start_time|time:"H:i" }}</td>
+          <td>{{ appt.doctor.department.name }}</td>
+          <td>{{ appt.doctor.user.full_name }}</td>
+          <td>{{ appt.patient.user.full_name }}</td>
+          <td>{{ appt.get_status_display }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7">No appointments in selected period.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Clinic Admin Dashboard</h1>
+    <p>Operational overview for {{ today|date:"l, Y-m-d" }} (NPT). Medical record contents remain strictly private.</p>
+  </div>
+  <div class="actions-cell">
+    <a href="{% url 'accounts:admin_create_doctor' %}" class="btn btn-primary">+ Create Doctor</a>
+    <a href="{% url 'analytics:dashboard' %}" class="btn btn-outline">Open Analytics</a>
+  </div>
+</div>
+
+<div class="grid grid-4 mb-2">
+  <div class="stat-card">
+    <div class="stat-label">Registered Patients</div>
+    <div class="stat-value">{{ stats.patients }}</div>
+  </div>
+  <div class="stat-card blue">
+    <div class="stat-label">Active Doctors</div>
+    <div class="stat-value">{{ stats.doctors }}</div>
+    <div class="stat-sub">{{ stats.departments }} departments</div>
+  </div>
+  <div class="stat-card amber">
+    <div class="stat-label">Pending Requests</div>
+    <div class="stat-value">{{ stats.pending }}</div>
+    <div class="stat-sub">{{ stats.today_appointments }} scheduled today</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Appointments</div>
+    <div class="stat-value">{{ stats.total_appointments }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2>Recent Appointments</h2>
+    <a href="{% url 'appointments:admin_list' %}" class="btn btn-outline btn-sm">Manage All</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Date &amp; Time</th><th>Patient</th><th>Doctor</th><th>Department</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for appt in recent_appointments %}
+          <tr>
+            <td>#{{ appt.pk }}</td>
+            <td>{{ appt.appointment_date|date:"Y-m-d" }} {{ appt.start_time|time:"H:i" }}</td>
+            <td>{{ appt.patient.user.full_name }}</td>
+            <td>{{ appt.doctor.user.full_name }}</td>
+            <td>{{ appt.doctor.department.name }}</td>
+            <td><span class="badge badge-{{ appt.status|lower }}">{{ appt.get_status_display }}</span></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="empty-state">No appointments yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

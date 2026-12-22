@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}{{ doctor.user.full_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="doctor-dept">{{ doctor.department.name }}</span>
+    <h1 class="mt-1">{{ doctor.user.full_name }}</h1>
+    <p>{{ doctor.specialization }} &middot; {{ doctor.qualification }}{% if doctor.nmc_number %} &middot; {{ doctor.nmc_number }}{% endif %}</p>
+  </div>
+  <div class="actions-cell">
+    <a href="{% url 'doctors:list' %}" class="btn btn-outline">Back to Doctors</a>
+    {% if user.is_authenticated and user.role == 'PATIENT' %}
+      <a href="{% url 'appointments:book' doctor.pk %}" class="btn btn-primary">Book Appointment</a>
+    {% elif not user.is_authenticated %}
+      <a href="{% url 'accounts:login' %}?next={% url 'appointments:book' doctor.pk %}" class="btn btn-primary">Log in to Book</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>About Doctor</h2>
+    <p>{{ doctor.bio|default:"Experienced outpatient consultant providing patient-centered care." }}</p>
+    <p class="text-small text-muted">Consultation Fee: <strong>Rs. {{ doctor.consultation_fee }}</strong></p>
+  </div>
+  <div class="card">
+    <h2>Weekly Clinic Schedule (NPT)</h2>
+    <p class="text-muted text-small">Saturday is off by default unless enabled in the doctor's schedule.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Day</th><th>Hours</th><th>Slot Length</th></tr>
+        </thead>
+        <tbody>
+          {% for slot in availabilities %}
+            <tr>
+              <td><strong>{{ slot.get_day_of_week_display }}</strong></td>
+              <td>{{ slot.start_time|time:"H:i" }} – {{ slot.end_time|time:"H:i" }}</td>
+              <td>{{ slot.slot_duration_minutes }} min</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3" class="text-muted">No active working hours configured yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

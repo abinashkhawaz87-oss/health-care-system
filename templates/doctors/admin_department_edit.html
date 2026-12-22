@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Edit Department{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Edit Department: {{ department.name }}</h1></div>
+  <a href="{% url 'doctors:admin_departments' %}" class="btn btn-outline">Back to Departments</a>
+</div>
+<div class="card form-card" style="margin:0;max-width:560px;">
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="form-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary">Update Department</button>
+  </form>
+</div>
+{% endblock %}
